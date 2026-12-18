@@ -1,0 +1,118 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:guida/app.dart';
+import 'package:guida/core/routing/router.dart';
+import 'package:guida/data/app_storage.dart';
+import 'package:guida/data/catalogue_repository.dart';
+import 'package:guida/data/location_service.dart';
+import 'package:guida/data/maps_launcher.dart';
+import 'package:guida/data/screen_awake.dart';
+import 'package:guida/domain/campus_map.dart';
+import 'package:guida/domain/catalogue_parser.dart';
+import 'package:guida/domain/place.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Object? readJson(String path) => jsonDecode(File(path).readAsStringSync());
+
+final CampusData campusData = (
+  catalogue: CatalogueParser().parse(readJson('assets/data/catalogue.json')),
+  map: CampusMap.fromJson(readJson('assets/data/campus_map.json')),
+);
+
+class FakeLocation extends LocationService {
+  LocationAccess access = LocationNotAsked();
+  LocationAccess answer = LocationAllowed();
+  final controller = StreamController<GeoPoint>.broadcast();
+  int requests = 0;
+
+  @override
+  Future<LocationAccess> check() async => access;
+
+  @override
+  Future<LocationAccess> request() async {
+    requests++;
+    return answer;
+  }
+
+  @override
+  Stream<GeoPoint> positions() => controller.stream;
+
+  @override
+  Future<void> openSettings() async {}
+}
+
+class FakeMaps extends MapsLauncher {
+  final opened = <GeoPoint>[];
+  bool works = true;
+
+  @override
+  Future<bool> open(GeoPoint point) async {
+    opened.add(point);
+    return works;
+  }
+}
+
+class FakeAwake extends ScreenAwake {
+  bool awake = false;
+
+  @override
+  Future<void> set({required bool awake}) async => this.awake = awake;
+}
+
+class TestApp(final ProviderContainer container) {
+  final FakeLocation location =
+      container.read(locationServiceProvider) as FakeLocation;
+  final FakeMaps maps = container.read(mapsLauncherProvider) as FakeMaps;
+  final FakeAwake awake = container.read(screenAwakeProvider) as FakeAwake;
+
+  GoRouter get router => container.read(routerProvider);
+}
+
+extension PumpGuida on WidgetTester {
+  Future<TestApp> pumpGuida({
+    Size size = const Size(390, 844),
+    double text = 1,
+    Brightness brightness = .light,
+    Map<String, Object> stored = const {},
+    bool reduceMotion = false,
+    String? at,
+  }) async {
+    view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    platformDispatcher
+      ..textScaleFactorTestValue = text
+      ..platformBrightnessTestValue = brightness
+      ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+        disableAnimations: reduceMotion,
+      );
+    addTearDown(view.reset);
+    addTearDown(platformDispatcher.clearAllTestValues);
+
+    SharedPreferences.setMockInitialValues(stored);
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+        campusDataProvider.overrideWith((ref) => campusData),
+        locationServiceProvider.overrideWithValue(FakeLocation()),
+        mapsLauncherProvider.overrideWithValue(FakeMaps()),
+        screenAwakeProvider.overrideWithValue(FakeAwake()),
+      ],
+    );
+    addTearDown(container.dispose);
+    if (at != null) container.read(routerProvider).go(at);
+    await pumpWidget(
+      UncontrolledProviderScope(container: container, child: const GuidaApp()),
+    );
+    await pumpAndSettle();
+    return TestApp(container);
+  }
+}

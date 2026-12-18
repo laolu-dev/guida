@@ -1,0 +1,523 @@
+{
+  "schema": 1,
+  "version": 1,
+  "publishedAt": "2026-12-18",
+  "buildings": [
+    {
+      "id": "civil-engineering-building",
+      "name": "Civil Engineering building",
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "electrical-engineering",
+      "name": "Electrical Engineering",
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": "architecture",
+      "name": "Department of Architecture",
+      "lat": 6.5183,
+      "lng": 3.40014
+    },
+    {
+      "id": "env",
+      "name": "Faculty of Environmental Sciences",
+      "lat": 6.51789,
+      "lng": 3.38728
+    },
+    {
+      "id": "arts",
+      "name": "Faculty of Arts",
+      "lat": 6.5181,
+      "lng": 3.39792
+    },
+    {
+      "id": "creative",
+      "name": "Department of Creative Arts",
+      "lat": 6.51419,
+      "lng": 3.39083
+    },
+    {
+      "id": "social",
+      "name": "Faculty of Social Sciences",
+      "lat": 6.51595,
+      "lng": 3.39107
+    },
+    {
+      "id": "masscom",
+      "name": "Department of Mass Communication",
+      "lat": 6.51824,
+      "lng": 3.39691
+    },
+    {
+      "id": "science",
+      "name": "Faculty of Science",
+      "lat": 6.51525,
+      "lng": 3.39937
+    },
+    {
+      "id": "law",
+      "name": "Faculty of Law",
+      "lat": 6.52052,
+      "lng": 3.39898
+    },
+    {
+      "id": "education",
+      "name": "Faculty of Education",
+      "lat": 6.51638,
+      "lng": 3.3859
+    },
+    {
+      "id": "management",
+      "name": "Faculty of Management Sciences",
+      "lat": 6.52069,
+      "lng": 3.39958
+    },
+    {
+      "id": "library",
+      "name": "Main Library",
+      "lat": 6.52011,
+      "lng": 3.39981
+    },
+    {
+      "id": "senate",
+      "name": "Senate Building",
+      "lat": 6.51947,
+      "lng": 3.3988
+    },
+    {
+      "id": "auditorium",
+      "name": "Main Auditorium",
+      "lat": 6.51919,
+      "lng": 3.39945
+    },
+    {
+      "id": "cits",
+      "name": "Centre for Information Technology and Systems",
+      "lat": 6.51821,
+      "lng": 3.39553
+    },
+    {
+      "id": "medical",
+      "name": "Medical Centre",
+      "lat": 6.51473,
+      "lng": 3.3964
+    },
+    {
+      "id": "shuttle",
+      "name": "Shuttle Bus Station",
+      "lat": 6.51844,
+      "lng": 3.3948
+    },
+    {
+      "id": "moremi",
+      "name": "Moremi Hall",
+      "lat": 6.51751,
+      "lng": 3.39677
+    },
+    {
+      "id": "jaja",
+      "name": "King Jaja Hall",
+      "lat": 6.51624,
+      "lng": 3.39804
+    },
+    {
+      "id": "mph",
+      "name": "Multipurpose Hall",
+      "lat": 6.51673,
+      "lng": 3.38736
+    },
+    {
+      "id": "engineering",
+      "name": "Faculty of Engineering",
+      "lat": 6.5178,
+      "lng": 3.39965
+    }
+  ],
+  "departments": [
+    {
+      "id": "around-campus-halls",
+      "name": "Halls",
+      "faculty": "Around campus",
+      "places": [
+        {
+          "id": "moremi",
+          "name": "Moremi Hall",
+          "aliases": [],
+          "buildingId": "moremi",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        },
+        {
+          "id": "jaja",
+          "name": "King Jaja Hall",
+          "aliases": [],
+          "buildingId": "jaja",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        },
+        {
+          "id": "mph",
+          "name": "Multipurpose Hall",
+          "aliases": [],
+          "buildingId": "mph",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "around-campus-study-and-services",
+      "name": "Study and services",
+      "faculty": "Around campus",
+      "places": [
+        {
+          "id": "library",
+          "name": "Main Library",
+          "aliases": [
+            "unilag library"
+          ],
+          "buildingId": "library",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        },
+        {
+          "id": "senate",
+          "name": "Senate Building",
+          "aliases": [],
+          "buildingId": "senate",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        },
+        {
+          "id": "auditorium",
+          "name": "Main Auditorium",
+          "aliases": [],
+          "buildingId": "auditorium",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        },
+        {
+          "id": "cits",
+          "name": "Centre for Information Technology and Systems",
+          "aliases": [
+            "cits"
+          ],
+          "buildingId": "cits",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        },
+        {
+          "id": "medical",
+          "name": "Medical Centre",
+          "aliases": [
+            "health centre",
+            "clinic"
+          ],
+          "buildingId": "medical",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        },
+        {
+          "id": "shuttle",
+          "name": "Shuttle Bus Station",
+          "aliases": [
+            "bus park"
+          ],
+          "buildingId": "shuttle",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "arts-creative-arts",
+      "name": "Creative Arts",
+      "faculty": "Arts",
+      "places": [
+        {
+          "id": "creative",
+          "name": "Department of Creative Arts",
+          "aliases": [],
+          "buildingId": "creative",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "arts-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Arts",
+      "places": [
+        {
+          "id": "arts",
+          "name": "Faculty of Arts",
+          "aliases": [],
+          "buildingId": "arts",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "education-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Education",
+      "places": [
+        {
+          "id": "education",
+          "name": "Faculty of Education",
+          "aliases": [],
+          "buildingId": "education",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "engineering-civil-engineering",
+      "name": "Civil Engineering",
+      "faculty": "Engineering",
+      "places": [
+        {
+          "id": "civil-office",
+          "name": "Civil Engineering staff office",
+          "aliases": [
+            "civil office"
+          ],
+          "buildingId": "civil-engineering-building",
+          "floor": null,
+          "photo": null,
+          "routes": [
+            {
+              "id": "from-sees-cabin",
+              "from": {
+                "label": "SEES cabin",
+                "lat": null,
+                "lng": null
+              },
+              "steps": [
+                {
+                  "text": "Walk past the garden on your left, into the Electrical Engineering passage",
+                  "turn": "straight",
+                  "metres": 40,
+                  "photo": null
+                },
+                {
+                  "text": "Turn left and keep walking",
+                  "turn": "left",
+                  "metres": 50,
+                  "photo": null
+                },
+                {
+                  "text": "Bear slightly right",
+                  "turn": "slightRight",
+                  "metres": 10,
+                  "photo": null
+                },
+                {
+                  "text": "Turn right and walk past ELT",
+                  "turn": "right",
+                  "metres": 25,
+                  "photo": null
+                },
+                {
+                  "text": "Turn left and walk straight",
+                  "turn": "left",
+                  "metres": 5,
+                  "photo": null
+                },
+                {
+                  "text": "Turn right, towards the Civil Engineering building",
+                  "turn": "right",
+                  "metres": 10,
+                  "photo": null
+                },
+                {
+                  "text": "Turn left",
+                  "turn": "left",
+                  "metres": 5,
+                  "photo": null
+                },
+                {
+                  "text": "Turn right to the stairs, then go through the gate beside them",
+                  "turn": "right",
+                  "metres": 1,
+                  "photo": null
+                },
+                {
+                  "text": "It is the first door on your left",
+                  "turn": "left",
+                  "metres": null,
+                  "photo": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engineering-electrical-engineering",
+      "name": "Electrical Engineering",
+      "faculty": "Engineering",
+      "places": [
+        {
+          "id": "elt",
+          "name": "ELT",
+          "aliases": [],
+          "buildingId": "electrical-engineering",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "engineering-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Engineering",
+      "places": [
+        {
+          "id": "engineering",
+          "name": "Faculty of Engineering",
+          "aliases": [],
+          "buildingId": "engineering",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "environmental-sciences-architecture",
+      "name": "Architecture",
+      "faculty": "Environmental Sciences",
+      "places": [
+        {
+          "id": "architecture",
+          "name": "Department of Architecture",
+          "aliases": [],
+          "buildingId": "architecture",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "environmental-sciences-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Environmental Sciences",
+      "places": [
+        {
+          "id": "env",
+          "name": "Faculty of Environmental Sciences",
+          "aliases": [],
+          "buildingId": "env",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "law-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Law",
+      "places": [
+        {
+          "id": "law",
+          "name": "Faculty of Law",
+          "aliases": [],
+          "buildingId": "law",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "management-sciences-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Management Sciences",
+      "places": [
+        {
+          "id": "management",
+          "name": "Faculty of Management Sciences",
+          "aliases": [],
+          "buildingId": "management",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "science-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Science",
+      "places": [
+        {
+          "id": "science",
+          "name": "Faculty of Science",
+          "aliases": [],
+          "buildingId": "science",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "social-sciences-faculty-office",
+      "name": "Faculty office",
+      "faculty": "Social Sciences",
+      "places": [
+        {
+          "id": "social",
+          "name": "Faculty of Social Sciences",
+          "aliases": [],
+          "buildingId": "social",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    },
+    {
+      "id": "social-sciences-mass-communication",
+      "name": "Mass Communication",
+      "faculty": "Social Sciences",
+      "places": [
+        {
+          "id": "masscom",
+          "name": "Department of Mass Communication",
+          "aliases": [
+            "mass comm",
+            "masscom"
+          ],
+          "buildingId": "masscom",
+          "floor": null,
+          "photo": null,
+          "routes": []
+        }
+      ]
+    }
+  ]
+}

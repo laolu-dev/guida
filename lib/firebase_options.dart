@@ -71,5 +71,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'guida-a3f67.appspot.com',
     iosBundleId: 'com.tmdc.guida',
   );
-
 }
