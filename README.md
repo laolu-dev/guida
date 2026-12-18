@@ -24,7 +24,8 @@ flutter pub get
 flutter run
 ```
 
-Android release builds also need `android/key.properties`, which is not in git.
+Android release builds also need `android/key.properties` and the keystore it names in `android/app/`.
+Neither is in git, so keep a separate backup of both.
 
 ## Check it
 
@@ -41,6 +42,9 @@ With a phone or simulator connected, this walks one full route:
 ```bash
 flutter test integration_test
 ```
+
+Every pull request runs these checks on GitHub, except the simulator test, and also checks the title,
+scans for secrets and builds the Android app. See `.github/workflows/checks.yml`.
 
 ## Change the places
 
