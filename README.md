@@ -43,6 +43,14 @@ With a phone or simulator connected, this walks one full route:
 flutter test integration_test
 ```
 
+To check who can read and write what in Firestore, with Java 21 or newer:
+
+```sh
+firebase emulators:exec --only firestore --project demo-guida "node --test tool/rules/firestore_rules.test.mjs"
+```
+
+This uses a local copy of Firestore and never touches real data.
+
 Every pull request runs these checks on GitHub, except the simulator test, and also checks the title,
 scans for secrets and builds the Android app. See `.github/workflows/checks.yml`.
 
