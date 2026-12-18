@@ -1,118 +1,63 @@
 # Guida
 
-**A concise, engaging tagline or one-sentence description of the application.**
+Find places on the UNILAG campus and follow clear steps to the door. Guida opens on search, needs no
+account, and works without a connection.
 
-![App Screenshot](link-to-your-app-screenshot-image.png)
+## Status
 
-## 🚀 Overview
+Version 3.0 is being built. Working now: search, browsing by faculty, place details, step-by-step
+directions, the offline campus map, saved and recent places, and light and dark themes on phones and
+tablets.
 
-**Guida** is a cross-platform mobile application built with  **Flutter** and **Dart** that redefines campus navigation. It eliminates **confusing maps and time-consuming detours by providing a simple, direct path to any lecture hall or department office.** The project showcases advanced skills in **Robust State Management, Seamless REST API Integration** and demonstrates my ability to build **scalable, visually appealing applications**  for iOS and Android.
+Not built yet: updates from Firestore, sending reports, and optional sign-in. Reports are kept on the
+phone until then. Most places still need written directions.
 
-### Key Features ✨
+## Run it
 
-* **Secure User Authentication:** *Implemented a robust login and sign-up system using Firebase Authentication, allowing users to create personalized profiles and sync their saved locations across devices.*
-* **Interactive Campus Maps:** *Seamlessly integrated the Google Maps SDK to render a detailed, interactive map of the university campus, providing a familiar and responsive base layer for all navigation.*
-* **Intelligent Route Calculation & Navigation:** *Engineered a core feature that calculates the optimal walking path from the user's live GPS location to any selected destination on campus (e.g., "Engineering Building, Room 301"). The app provides visual and textual turn-by-turn directions.*
-* **Campus-Specific Points of Interest (POIs):** *Curated a list of key campus locations—including academic buildings, lecture halls, administrative offices, and libraries—making them easily searchable and selectable for instant navigation.*
+You need Flutter 3.50 or newer.
 
----
+```bash
+flutter pub get
+```
 
-## ⚙️ Technical Stack
+```bash
+flutter run
+```
 
-This section details the technologies and dependencies used in the project.
+Android release builds also need `android/key.properties`, which is not in git.
 
-### Core Technologies
+## Check it
 
-| Technology | Purpose |
-| :--- | :--- |
-| **Flutter** (with Dart) | Cross-platform mobile development framework. |
-| **Firebase** (e.g., Firebase, Node.js) | Backend services, database, authentication. |
-| **Riverpod** | Managing application state and business logic. |
-| **MapBox** | Map Service  |
+```bash
+flutter analyze
+```
 
-### Key Packages & Libraries
+```bash
+flutter test
+```
 
-* `dio` - *API calls*
-* `riverpod` - *local storage (e.g., `shared_preferences` or `hive`)*
-* `[Package Name 3]` - *e.g., For visual components or utilities (e.g., `flutter_svg`)*
+With a phone or simulator connected, this walks one full route:
 
----
+```bash
+flutter test integration_test
+```
 
-## 🏗️ Architecture & Design
+## Change the places
 
-Describe the structural decisions made for the application.
+1. Edit [content/catalogue.json](content/catalogue.json).
+2. Copy it to `assets/data/catalogue.json`.
+3. Run `flutter test`. It rejects repeated IDs, missing text, positions outside campus and missing photos.
 
-### State Management
+Keep existing IDs, because saved places depend on them.
 
-The application utilizes the **[State Management Library, e.g., Riverpod/Bloc]** pattern to ensure a predictable and scalable flow of data. This separation of concerns helps maintain a clean and testable codebase.
+## Documents
 
-### Code Structure
+- [Requirements](docs/requirements.md)
+- [User experience](docs/ux.md)
+- [Architecture](docs/architecture.md) and [decisions](docs/adr/)
+- [Visual design](docs/design.md)
 
-The project follows a **[e.g., layered, feature-based]** directory structure:
+## Credits
 
-* `lib/models`: Data structures and entities.
-* `lib/services`: External interactions (API calls, database).
-* `lib/widgets`: Reusable UI components.
-* `lib/screens`: Application views/pages.
-* `lib/cubits` or `lib/providers`: Business logic and state management.
-
----
-
-## 💡 Learning & Challenges
-
-Reflect on the development process.
-
-### Major Accomplishments
-
-* Successfully implemented **[a complex feature or integration, e.g., real-time chat using WebSockets]**.
-* Optimized performance by **[a specific technique, e.g., lazy loading lists with `ListView.builder`]**.
-
-### Challenges Overcome
-
-* **[Challenge 1]:** *e.g., Managing the complex asynchronous nature of multiple API requests.* **Solution:** *Briefly state the solution, e.g., "This was solved by using `Future.wait` and structuring the code with Riverpod's `AsyncValue`."*
-
----
-
-## 🖥️ Installation and Setup
-
-Instructions for running the project locally.
-
-1. **Clone the repository:**
-
-    ```bash
-    git clone [Your Repository URL]
-    cd [Project Folder Name]
-    ```
-
-2. **Install dependencies:**
-
-    ```bash
-    flutter pub get
-    ```
-
-3. **Run the application:**
-
-    ```bash
-    flutter run
-    ```
-
----
-
-## 🔗 Links
-
-| Type | Link |
-| :--- | :--- |
-| **GitHub Repository** | [Link to the GitHub repo] |
-| **Live Demo / Store Link** *(if applicable)* | [Link to TestFlight, Google Play, or Web Demo] |
-
----
-
-## 👤 Author
-
-**[Olaoluwa Toki]** - *[Fullstack Mobile Developer]*
-
-* [Personal Website/Portfolio]
-* [LinkedIn Profile]
-* [Email Address]
-
-Feel free to connect and discuss! 👋
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Text is set in
+Overpass, under the [SIL Open Font License](assets/fonts/OFL.txt).

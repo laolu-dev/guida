@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guida prototype</title>
+<meta name="claude:search" content="Clickable prototype of Guida, a campus wayfinding app for phones and tablets. Search for a place, open its details and follow step-by-step directions drawn as a white road on red. Includes a campus map, saved places, problem reports and settings.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<form class="review" id="review" aria-label="Prototype controls">
+  <strong>Guida prototype</strong>
+  <label>Device <select id="r-size"><option value="phone">Phone</option><option value="tablet">Tablet</option><option value="land">Phone, sideways</option></select></label>
+  <label>Theme <select id="r-theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Text <select id="r-text"><option value="1">100%</option><option value="1.3">130%</option><option value="2">200%</option></select></label>
+  <label>Situation <select id="r-sit"><option value="ok">Normal</option><option value="offline">Couldn't update</option><option value="off">Outside campus</option><option value="refused">Location refused</option></select></label>
+</form>
+<div class="stage"><div class="app" id="app"></div></div>
+<script src="map.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
