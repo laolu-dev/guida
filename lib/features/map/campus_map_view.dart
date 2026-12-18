@@ -358,6 +358,7 @@ class const MapCredit(final String text, {super.key}) extends StatelessWidget {
         text,
         style: context.text.bodySmall?.copyWith(
           fontSize: 12,
+          fontWeight: .w600,
           color: context.scheme.onSurface,
         ),
       ),
