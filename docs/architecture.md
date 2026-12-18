@@ -204,9 +204,10 @@ Firebase packages move up a major version, so their change notes need checking d
 
 Each line is one or more small pull requests.
 
-As of 2026-12-18, steps 2, 4, 5 and 7 are built, and step 1 is missing only CI. In step 3 the app's
-format, checks and built-in copy exist, but the sheet has not been exported. Steps 6, 8 and 9 have not
-started. The app therefore has no `CatalogueStatus`, Firestore, App Check or sign-in code yet.
+As of 2026-12-18, steps 1, 2, 4, 5 and 7 are built. In step 3 the app's format, checks and built-in
+copy exist, but the sheet has not been exported. Step 6 has tested rules that are not deployed yet.
+Steps 8 and 9 have not started. The app therefore has no `CatalogueStatus`, Firestore, App Check or
+sign-in code yet.
 
 1. **Baseline:** commit the pending folder move and logo, make the app compile again, add CI and real tests.
    Two blockers were confirmed on 2026-12-18 with Flutter 3.50: `ionicons` 0.2.2 does not compile, and

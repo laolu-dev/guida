@@ -1,9 +1,65 @@
 rules_version = '2';
 
+// Assumed data model. See docs/architecture.md.
+//
+// catalogue/meta, catalogue/buildings and departments/{id}
+//   Campus content, public to read. Only the publish tool writes it, with
+//   the maintainer's own access, which these rules do not apply to.
+//
+// reports/{id}: created by the app without sign-in, never read by it
+//   kind        string, required, one of the kinds listed below
+//   placeId     string, optional, a content ID
+//   routeId     string, optional, a content ID, only with placeId
+//   step        int, optional, 1 to 200, only with routeId
+//   note        string, optional, 1 to 500 characters
+//   appVersion  string, required, such as 3.0.0+2
+//   createdAt   timestamp, required, from the phone's clock
+//   sentAt      timestamp, required, set by the server
+//   A report needs a placeId or a note.
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+    function isContentId(value) {
+      return value is string && value.matches('^[a-z0-9-]{1,80}$');
     }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['kind', 'appVersion', 'createdAt', 'sentAt'])
+        && data.keys().hasOnly(['kind', 'placeId', 'routeId', 'step', 'note',
+                                'appVersion', 'createdAt', 'sentAt'])
+        && data.keys().hasAny(['placeId', 'note'])
+        && data.kind in ['arrived', 'wrongDirections', 'movedOrClosed',
+                         'missing', 'other']
+        && (!('placeId' in data) || isContentId(data.placeId))
+        && (!('routeId' in data)
+            || ('placeId' in data && isContentId(data.routeId)))
+        && (!('step' in data)
+            || ('routeId' in data && data.step is int
+                && data.step >= 1 && data.step <= 200))
+        && (!('note' in data)
+            || (data.note is string
+                && data.note.size() >= 1 && data.note.size() <= 500))
+        && data.appVersion is string
+        && data.appVersion.matches('^[0-9A-Za-z.+-]{1,20}$')
+        // Not compared with the server's clock: reports are written offline,
+        // and a phone with the wrong time could never send one.
+        && data.createdAt is timestamp
+        && data.sentAt == request.time;
+    }
+
+    match /catalogue/{id} {
+      allow get: if id in ['meta', 'buildings'];
+    }
+
+    match /departments/{id} {
+      allow read: if true;
+    }
+
+    match /reports/{id} {
+      allow create: if id.matches('^[A-Za-z0-9_-]{10,40}$')
+        && isValidReport(request.resource.data);
+    }
+
+    // Anything not listed above is refused.
   }
 }
