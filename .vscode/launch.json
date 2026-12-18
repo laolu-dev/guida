@@ -8,10 +8,6 @@
             "name": "Guida (debug)",
             "type": "dart",
             "request": "launch",
-            "toolArgs": [
-                "--dart-define-from-file",
-                ".env"
-            ],
             "flutterMode": "debug",
             "program": "lib/main.dart"
         },
@@ -19,10 +15,6 @@
             "name": "Guida (profile)",
             "type": "dart",
             "request": "launch",
-            "toolArgs": [
-                "--dart-define-from-file",
-                ".env"
-            ],
             "flutterMode": "profile",
             "program": "lib/main.dart"
         },
@@ -30,12 +22,8 @@
             "name": "Guida (release)",
             "type": "dart",
             "request": "launch",
-            "toolArgs": [
-                "--dart-define-from-file",
-                ".env"
-            ],
             "flutterMode": "release",
             "program": "lib/main.dart"
-        },
+        }
     ]
 }

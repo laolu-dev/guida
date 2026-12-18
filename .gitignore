@@ -44,5 +44,14 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-
+# Local environment values
 .env
+
+# Firebase command line logs
+firepit-log.txt
+
+# Personal AI agent settings and skills
+/.agents/
+/.claude/
+/CLAUDE.md
+/skills-lock.json

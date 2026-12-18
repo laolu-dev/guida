@@ -350,13 +350,15 @@ class _LabelPainter({
 class const MapCredit(final String text, {super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: context.colors.campus.withValues(alpha: 0.9),
+    // Solid and roomy, so no map detail shows through or crowds the text.
+    color: context.colors.campus,
     child: Padding(
-      padding: const .symmetric(horizontal: 6, vertical: 2),
+      padding: const .all(6),
       child: Text(
         text,
         style: context.text.bodySmall?.copyWith(
           fontSize: 12,
+          fontWeight: .w600,
           color: context.scheme.onSurface,
         ),
       ),
