@@ -11,6 +11,7 @@ import 'package:guida/data/app_storage.dart';
 import 'package:guida/data/catalogue_repository.dart';
 import 'package:guida/data/catalogue_source.dart';
 import 'package:guida/data/location_service.dart';
+import 'package:guida/data/report_sender.dart';
 import 'package:guida/data/screen_awake.dart';
 import 'package:guida/domain/campus_map.dart';
 import 'package:guida/domain/catalogue_parser.dart';
@@ -97,11 +98,29 @@ class FakeCatalogue implements CatalogueSource {
   }
 }
 
+class FakeReports implements ReportSink {
+  final stored = <String, Map<String, Object?>>{};
+  bool online = true;
+  bool refuses = false;
+  int tries = 0;
+
+  @override
+  Future<SendResult> send(String id, Map<String, Object?> report) async {
+    tries++;
+    if (!online) throw TimeoutException('offline');
+    // Like the rules, which allow a report to be created but not replaced.
+    if (refuses || stored.containsKey(id)) return .refused;
+    stored[id] = report;
+    return .sent;
+  }
+}
+
 class TestApp(final ProviderContainer container) {
   final FakeLocation location =
       container.read(locationServiceProvider) as FakeLocation;
   final FakeCatalogue published =
       container.read(catalogueSourceProvider) as FakeCatalogue;
+  final FakeReports reports = container.read(reportSinkProvider) as FakeReports;
   final FakeAwake awake = container.read(screenAwakeProvider) as FakeAwake;
 
   GoRouter get router => container.read(routerProvider);
@@ -138,6 +157,7 @@ extension PumpGuida on WidgetTester {
         catalogueSourceProvider.overrideWithValue(FakeCatalogue()),
         locationServiceProvider.overrideWithValue(FakeLocation()),
         screenAwakeProvider.overrideWithValue(FakeAwake()),
+        reportSinkProvider.overrideWithValue(FakeReports()),
       ],
     );
     addTearDown(container.dispose);

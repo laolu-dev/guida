@@ -7,6 +7,7 @@ import '../../core/theme/guida_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../data/app_storage.dart';
 import '../../data/catalogue_repository.dart';
+import '../../data/report_sender.dart';
 
 const _reasons = {
   ReportKind.wrongDirections: 'The directions are wrong',
@@ -46,15 +47,14 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
       return;
     }
     ref
-        .read(reportOutboxProvider.notifier)
-        .add(
+        .read(reportSenderProvider)
+        .report(
           _kind,
           placeId: widget.placeId,
           routeId: widget.routeId,
           note: _note.text,
         );
-    // Reports are kept on the phone until a later version can send them.
-    showMessage(context, 'Report saved on this phone');
+    showMessage(context, 'Thank you. Reports are sent when you’re online.');
     _leave();
   }
 
@@ -130,13 +130,13 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
                   ),
                 ),
                 Text(
-                  'Please leave out names and phone numbers.',
+                  'Sent without your name or position. Please leave out names and phone numbers.',
                   style: context.text.bodySmall,
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: _save,
-                  child: const Text('Save report'),
+                  child: const Text('Send report'),
                 ),
               ],
             ),

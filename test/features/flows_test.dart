@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guida/core/routing/router.dart';
 import 'package:guida/data/app_storage.dart';
 import 'package:guida/data/location_service.dart';
+import 'package:guida/data/report_sender.dart';
 import 'package:guida/domain/place.dart';
 import 'package:guida/features/directions/road_painter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,10 +98,13 @@ void main() {
     );
     await tester.tap(find.text('No'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save report'));
-    await tester.tap(find.text('Save report'));
+    await tester.ensureVisible(find.text('Send report'));
+    await tester.tap(find.text('Send report'));
     await tester.pumpAndSettle();
-    expect(app.container.read(reportOutboxProvider), hasLength(1));
+    final report = app.reports.stored.values.single;
+    expect(report['kind'], 'wrongDirections');
+    expect(report['placeId'], routed.id);
+    expect(app.container.read(reportOutboxProvider), isEmpty);
   });
 
   testWidgets('a missing place can be reported with its name', (tester) async {
@@ -111,12 +115,26 @@ void main() {
     await tester.tap(find.text('Tell us what’s missing'));
     await tester.pumpAndSettle();
     expect(find.text('zzzzqqq'), findsWidgets);
-    await tester.tap(find.text('Save report'));
+    await tester.tap(find.text('Send report'));
     await tester.pumpAndSettle();
-    expect(
-      app.container.read(reportOutboxProvider).single,
-      contains('zzzzqqq'),
-    );
+    expect(app.reports.stored.values.single['note'], 'zzzzqqq');
+  });
+
+  testWidgets('settings shows reports that wait', (tester) async {
+    final app = await tester.pumpGuida(at: Routes.settings);
+    expect(find.textContaining('waiting to be sent'), findsNothing);
+    app.reports.online = false;
+    app.container
+        .read(reportSenderProvider)
+        .report(.movedOrClosed, placeId: routed.id);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 waiting to be sent.'), findsOneWidget);
+    app.reports.online = true;
+    // It tries again by itself.
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('waiting to be sent'), findsNothing);
+    expect(app.reports.stored, hasLength(1));
   });
 
   testWidgets('a place can be saved, removed and restored', (tester) async {

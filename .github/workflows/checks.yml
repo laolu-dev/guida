@@ -108,7 +108,7 @@ jobs:
       # The demo project name keeps this away from real data.
       - run: >-
           npx --yes firebase-tools@15.18.0 emulators:exec --only firestore --project demo-guida
-          "node --test tool/rules/firestore_rules.test.mjs && flutter test tool/test"
+          "node --test tool/rules/firestore_rules.test.mjs && flutter test --concurrency=1 tool/test"
 
   android:
     name: Android debug build
