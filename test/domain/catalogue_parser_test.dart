@@ -75,6 +75,9 @@ void main() {
     expect(() => parse(_json(buildingId: 'x')), failsWith('unknown building'));
     expect(() => parse(_json(ids: ['p', 'p'])), failsWith('repeated'));
     expect(() => parse(_json(steps: const <Object?>[])), failsWith('no steps'));
+    for (final id in ['Main Hall', 'a/b', 'a' * 81, 'a\n']) {
+      expect(() => parse(_json(ids: [id])), failsWith('lowercase letters'));
+    }
     expect(() => parse(_json(ids: [])), failsWith('no places'));
     expect(
       () => parse(

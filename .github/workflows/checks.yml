@@ -68,7 +68,7 @@ jobs:
           cache: true
           pub-cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test tool
       - run: flutter analyze
 
   test:
@@ -88,7 +88,7 @@ jobs:
       - run: flutter test
 
   rules:
-    name: Firestore rules
+    name: Firestore
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -99,10 +99,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+          pub-cache: true
+      - run: flutter pub get --enforce-lockfile
       # The demo project name keeps this away from real data.
       - run: >-
           npx --yes firebase-tools@15.18.0 emulators:exec --only firestore --project demo-guida
-          "node --test tool/rules/firestore_rules.test.mjs"
+          "node --test tool/rules/firestore_rules.test.mjs && flutter test tool/test"
 
   android:
     name: Android debug build

@@ -135,7 +135,7 @@ class CatalogueParser {
           'steps': final List<Object?> steps,
         }
         when _hasText(id) && _hasText(label)) {
-      _claim('route', '$place/$id');
+      _claim('route', id, within: '$place/');
       if (steps.isEmpty) _problems.add('Route "$place/$id" has no steps.');
       return WalkingRoute(
         id: id,
@@ -184,9 +184,17 @@ class CatalogueParser {
     }
   }
 
-  void _claim(String kind, String id) {
-    if (!_ids.add('$kind:$id')) {
-      _problems.add('The $kind id "$id" is repeated.');
+  /// Reports and Firestore accept only this shape.
+  static final _idShape = RegExp(r'^[a-z0-9-]{1,80}$');
+
+  void _claim(String kind, String id, {String within = ''}) {
+    if (!_idShape.hasMatch(id)) {
+      _problems.add(
+        'The $kind id "$id" may only have lowercase letters, digits and hyphens.',
+      );
+    }
+    if (!_ids.add('$kind:$within$id')) {
+      _problems.add('The $kind id "$within$id" is repeated.');
     }
   }
 

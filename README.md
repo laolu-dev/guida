@@ -43,10 +43,10 @@ With a phone or simulator connected, this walks one full route:
 flutter test integration_test
 ```
 
-To check who can read and write what in Firestore, with Java 21 or newer:
+To check the Firestore rules and the publishing tool, with Java 21 or newer:
 
 ```sh
-firebase emulators:exec --only firestore --project demo-guida "node --test tool/rules/firestore_rules.test.mjs"
+firebase emulators:exec --only firestore --project demo-guida "node --test tool/rules/firestore_rules.test.mjs && flutter test tool/test"
 ```
 
 This uses a local copy of Firestore and never touches real data.
@@ -61,6 +61,20 @@ scans for secrets and builds the Android app. See `.github/workflows/checks.yml`
 3. Run `flutter test`. It rejects repeated IDs, missing text, positions outside campus and missing photos.
 
 Keep existing IDs, because saved places depend on them.
+
+### Publish them
+
+`tool/publish.dart` sends the places to Firestore. The app does not read them from there yet.
+
+1. Raise `version` and set `publishedAt` in the content.
+2. Run `dart run tool/publish.dart`. It only checks the content and needs no connection.
+3. Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) and run `gcloud auth login`,
+   with an account that may edit the Firebase project.
+4. Run `dart run tool/publish.dart --to guida-a3f67`. It lists what is new, changed and removed, and
+   publishes only after you type the project name.
+
+All changes arrive together or not at all. A version that is already published is refused, so to undo an
+update, publish the earlier content with a higher version.
 
 ## Documents
 
