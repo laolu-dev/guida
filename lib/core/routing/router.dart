@@ -9,6 +9,7 @@ import '../../features/place/place_screen.dart';
 import '../../features/report/report_screen.dart';
 import '../../features/saved/saved_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/walk/walk_screen.dart';
 import '../widgets/common.dart';
 import 'home_shell.dart';
 
@@ -21,6 +22,12 @@ abstract final class Routes {
 
   static String directions(String placeId, String routeId) =>
       '/directions/${Uri.encodeComponent(placeId)}/${Uri.encodeComponent(routeId)}';
+
+  /// To a place, or to where one of its written routes starts.
+  static String walk(String placeId, {String? startOf}) => Uri(
+    path: '/walk/${Uri.encodeComponent(placeId)}',
+    queryParameters: startOf == null ? null : {'route': startOf},
+  ).toString();
 
   static String report({String? placeId, String? routeId, String? looking}) =>
       Uri(
@@ -70,6 +77,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => DirectionsScreen(
           placeId: state.pathParameters['place']!,
           routeId: state.pathParameters['route']!,
+        ),
+      ),
+      GoRoute(
+        path: '/walk/:place',
+        builder: (_, state) => WalkScreen(
+          placeId: state.pathParameters['place']!,
+          startOf: state.uri.queryParameters['route'],
         ),
       ),
       GoRoute(

@@ -1,6 +1,7 @@
 # ADR 2: Offline campus map first, walking routes later
 
-Status: accepted 2026-12-18, subject to the trial below
+Status: accepted 2026-12-18, subject to the trial below. [ADR 6](0006-walking-in-the-app.md) replaces
+the parts about the phone's map app and leaving walking routes out.
 
 ## Context
 

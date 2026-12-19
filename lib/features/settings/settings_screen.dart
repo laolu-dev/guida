@@ -130,7 +130,7 @@ class const SettingsScreen({super.key}) extends ConsumerWidget {
                 },
                 const ListRow(
                   title: 'Your location',
-                  subtitle: 'Only used to show you on the map. It never leaves your phone.',
+                  subtitle: 'Only used to show you on the map and lead you to places. It never leaves your phone.',
                 ),
                 const SectionHeading('About'),
                 ListRow(

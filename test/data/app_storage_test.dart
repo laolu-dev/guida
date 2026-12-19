@@ -1,10 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guida/data/app_storage.dart';
-import 'package:guida/data/maps_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -52,14 +50,5 @@ void main() {
     ) as Map<String, Object?>;
     expect((report['note']! as String).length, ReportOutbox.noteLimit);
     expect(report.keys, {'kind', 'placeId', 'note', 'createdAt'});
-  });
-
-  test('each phone gets a walking link for its own map app', () {
-    const point = (lat: 6.51, lng: 3.39);
-    final apple = MapsLauncher.walkingTo(point, TargetPlatform.iOS);
-    final android = MapsLauncher.walkingTo(point, TargetPlatform.android);
-    expect(apple.queryParameters, {'daddr': '6.51,3.39', 'dirflg': 'w'});
-    expect(android.queryParameters['destination'], '6.51,3.39');
-    expect(android.queryParameters['travelmode'], 'walking');
   });
 }

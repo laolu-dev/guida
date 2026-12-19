@@ -8,6 +8,7 @@ import '../../core/theme/guida_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../data/catalogue_repository.dart';
 import '../../domain/campus_map.dart';
+import '../../domain/campus_roads.dart';
 import '../../domain/place.dart';
 
 /// What part of the campus is on screen.
@@ -17,10 +18,19 @@ class MapCamera extends ChangeNotifier {
   /// Metres of campus across the screen.
   double _span = CampusMap.start.width;
 
+  /// Whether the map moves along with the walker. Ends when it is dragged.
+  bool follows = false;
+
   Offset get center => _center;
   double get span => _span;
 
   void show(Offset center, {double? span}) => _set(center, span ?? _span);
+
+  /// Shows all of [area] on a map of this [size], clear of its edges.
+  void fit(Rect area, Size size) => _set(
+    area.center,
+    max(area.width, area.height * size.width / size.height) * 1.5,
+  );
 
   void zoom(double factor) => _set(_center, _span / factor);
 
@@ -31,6 +41,7 @@ class MapCamera extends ChangeNotifier {
     required double factor,
     required Size size,
   }) {
+    follows = false;
     final before = _span / size.width;
     final span = _limit(_span / factor);
     final fromCenter = focal - size.center(.zero);
@@ -57,9 +68,15 @@ class MapCamera extends ChangeNotifier {
 class const CampusMapView({
   super.key,
   required final MapCamera camera,
-  required final ValueChanged<Place> onPlaceTap,
+
+  /// Without this, places are shown but cannot be picked.
+  final ValueChanged<Place>? onPlaceTap,
   final String? selectedId,
   final GeoPoint? walker,
+
+  /// The way to show, and where it leads.
+  final CampusWalk? walk,
+  final Offset? target,
 
   /// Space in the top right corner that names must not enter.
   final Size controls = Size.zero,
@@ -139,6 +156,10 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
       final point? => onScreen(point),
       null => null,
     };
+    final target = switch (widget.target) {
+      final point? => (point - _camera.center) * scale + size.center(.zero),
+      null => null,
+    };
     return Stack(
       children: [
         Positioned.fill(
@@ -153,6 +174,18 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
             ),
           ),
         ),
+        if (widget.walk case final walk?)
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _WalkPainter(
+                walk: walk,
+                color: context.scheme.primary,
+                edge: context.scheme.surface,
+                center: _camera.center,
+                scale: scale,
+              ),
+            ),
+          ),
         Positioned.fill(
           child: CustomPaint(
             painter: _LabelPainter(
@@ -168,6 +201,44 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
             ),
           ),
         ),
+        for (final pin in pins)
+          Positioned(
+            key: ValueKey(pin.place.id),
+            left: pin.at.dx - 24,
+            top: pin.at.dy - 24,
+            child: switch (widget.onPlaceTap) {
+              null => IgnorePointer(
+                child: SizedBox.square(
+                  dimension: 48,
+                  child: Center(child: MapPin(small: widget.target != null)),
+                ),
+              ),
+              final onTap => Semantics(
+                button: true,
+                selected: pin.selected,
+                label: pin.place.name,
+                child: InkResponse(
+                  onTap: () => onTap(pin.place),
+                  radius: 24,
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: Center(child: MapPin(selected: pin.selected)),
+                  ),
+                ),
+              ),
+            },
+          ),
+        if (target != null && screen.contains(target))
+          Positioned(
+            left: target.dx - 24,
+            top: target.dy - 24,
+            child: const IgnorePointer(
+              child: SizedBox.square(
+                dimension: 48,
+                child: Center(child: MapPin(selected: true)),
+              ),
+            ),
+          ),
         if (walker != null && screen.contains(walker))
           Positioned(
             left: walker.dx - 14,
@@ -175,25 +246,6 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
             child: Semantics(
               label: 'Your position',
               child: const IgnorePointer(child: _WalkerDot()),
-            ),
-          ),
-        for (final pin in pins)
-          Positioned(
-            key: ValueKey(pin.place.id),
-            left: pin.at.dx - 24,
-            top: pin.at.dy - 24,
-            child: Semantics(
-              button: true,
-              selected: pin.selected,
-              label: pin.place.name,
-              child: InkResponse(
-                onTap: () => widget.onPlaceTap(pin.place),
-                radius: 24,
-                child: SizedBox.square(
-                  dimension: 48,
-                  child: Center(child: MapPin(selected: pin.selected)),
-                ),
-              ),
             ),
           ),
       ],
@@ -229,11 +281,14 @@ class _CampusMapViewState extends ConsumerState<CampusMapView> {
   }
 }
 
-class const MapPin({super.key, final bool selected = false})
-    extends StatelessWidget {
+class const MapPin({
+  super.key,
+  final bool selected = false,
+  final bool small = false,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final size = selected ? 25.0 : 19.0;
+    final size = selected ? 25.0 : (small ? 13.0 : 19.0);
     return Container(
       width: size,
       height: size,
@@ -306,6 +361,57 @@ class CampusPainter({
       old.scale != scale ||
       old.colors != colors ||
       old.map != map;
+}
+
+/// The way to walk: solid along roads, dotted where no road is mapped.
+class _WalkPainter({
+  required final CampusWalk walk,
+  required final Color color,
+  required final Color edge,
+  required final Offset center,
+  required final double scale,
+}) extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final points = [
+      for (final point in walk.points)
+        (point - center) * scale + size.center(.zero),
+    ];
+    canvas.clipRect(Offset.zero & size);
+    final roads = walk.isDirect
+        ? const <Offset>[]
+        : points.sublist(1, points.length - 1);
+    for (final (color, width) in [(edge, 11.0), (color, 6.0)]) {
+      canvas.drawPath(
+        Path()..addPolygon(roads, false),
+        Paint()
+          ..color = color
+          ..style = .stroke
+          ..strokeWidth = width
+          ..strokeCap = .round
+          ..strokeJoin = .round,
+      );
+    }
+    _dots(canvas, points[0], points[1]);
+    if (!walk.isDirect) _dots(canvas, points[points.length - 2], points.last);
+  }
+
+  void _dots(Canvas canvas, Offset from, Offset to) {
+    final line = to - from;
+    for (var at = 8.0; at < line.distance - 4; at += 11) {
+      final dot = from + line * (at / line.distance);
+      canvas
+        ..drawCircle(dot, 4.5, Paint()..color = edge)
+        ..drawCircle(dot, 3, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WalkPainter old) =>
+      old.walk != walk ||
+      old.center != center ||
+      old.scale != scale ||
+      old.color != color;
 }
 
 /// Writes place names only where they have clear space.

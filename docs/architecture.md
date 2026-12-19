@@ -31,7 +31,7 @@ flowchart LR
   AU --> Repo
   Repo -->|reports, saved places| FS
   UI -->|crashes| CR
-  UI -->|starting point| Maps[Phone map app]
+  UI -->|position and destination| Roads[Campus roads on the phone]
 ```
 
 There is no custom server. The app needs no paid Google API, so the Places and Sheets keys
@@ -184,7 +184,7 @@ Promotion of `this` arrives in Dart 3.15, which is newer than the installed vers
 | Action | Packages |
 | --- | --- |
 | Keep and upgrade | `flutter_riverpod`, `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_crashlytics`, `geolocator`, `shared_preferences` |
-| Add | `material_ui`, `go_router`, `url_launcher`, `wakelock_plus`; later `firebase_app_check` |
+| Add | `material_ui`, `go_router`, `wakelock_plus`; later `firebase_app_check` |
 | Add only with Storage | `firebase_storage`, an image cache |
 | Remove | `flutter_screenutil`, `cherry_toast`, `loading_indicator`, `ionicons`, `flutter_hooks`, `equatable`, `flutter_polyline_points`, `geocoding`, `uuid`, `dio`, `pretty_dio_logger`, `json_annotation`, `json_serializable`, `build_runner`, `cupertino_icons` if unused |
 

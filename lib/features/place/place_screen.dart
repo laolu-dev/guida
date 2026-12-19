@@ -7,7 +7,6 @@ import '../../core/theme/guida_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../data/app_storage.dart';
 import '../../data/catalogue_repository.dart';
-import '../../data/maps_launcher.dart';
 import '../../domain/place.dart';
 import '../map/campus_map_view.dart';
 import '../map/map_screen.dart';
@@ -33,13 +32,6 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
   }
 
   void _back() => context.canPop() ? context.pop() : context.go(Routes.find);
-
-  Future<void> _walkTo(GeoPoint point) async {
-    final opened = await ref.read(mapsLauncherProvider).open(point);
-    if (!opened && mounted) {
-      showMessage(context, 'No map app could be opened on this phone.');
-    }
-  }
 
   void _showOnMap(Place place) {
     ref.read(mapFocusProvider.notifier).show(place.id);
@@ -148,12 +140,12 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
               : 'Nobody has written the steps to this place.',
         ),
         const SizedBox(height: 10),
-        if (place.position case final position?) ...[
+        if (hasMap) ...[
           full(
             FilledButton.icon(
-              onPressed: () => _walkTo(position),
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('Walk there with your map app'),
+              onPressed: () => context.push(Routes.walk(place.id)),
+              icon: const Icon(Icons.directions_walk),
+              label: const Text('Walk there'),
             ),
           ),
           full(
@@ -213,12 +205,13 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
             label: const Text('Start directions'),
           ),
         ),
-        if (route.from.position case final start?)
+        if (route.from.position != null)
           full(
             SoftButton(
               label: 'Take me to the start',
-              icon: Icons.open_in_new,
-              onPressed: () => _walkTo(start),
+              icon: Icons.directions_walk,
+              onPressed: () =>
+                  context.push(Routes.walk(place.id, startOf: route.id)),
             ),
           ),
         if (hasMap)
