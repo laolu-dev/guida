@@ -17,11 +17,19 @@ class const DirectionsScreen({
   super.key,
   required final String placeId,
   required final String routeId,
-}) extends ConsumerWidget {
+}) extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final place = ref.watch(catalogueProvider).placeById(placeId);
-    final route = place?.routeById(routeId);
+  ConsumerState<DirectionsScreen> createState() => _DirectionsScreenState();
+}
+
+class _DirectionsScreenState extends ConsumerState<DirectionsScreen> {
+  /// Read once, so an update never changes the steps during a walk.
+  late final _place = ref.read(catalogueProvider).placeById(widget.placeId);
+
+  @override
+  Widget build(BuildContext context) {
+    final place = _place;
+    final route = place?.routeById(widget.routeId);
     if (place == null || route == null) {
       return Scaffold(
         body: SafeArea(
