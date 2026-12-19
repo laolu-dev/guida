@@ -61,6 +61,7 @@ final Map<String, _Screen> _screens = {
   'report': _screen(Routes.report(placeId: routed.id)),
   'report missing': _screen(Routes.report()),
   'settings': _screen(Routes.settings),
+  'walk': _screen(Routes.walk(unrouted.id)),
 };
 
 void main() {

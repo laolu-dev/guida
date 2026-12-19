@@ -184,17 +184,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   mainAxisSize: .min,
                   spacing: 8,
                   children: [
-                    _MapButton(
+                    MapButton(
                       icon: Icons.add,
                       tooltip: 'Zoom in',
                       onPressed: () => _camera.zoom(1.5),
                     ),
-                    _MapButton(
+                    MapButton(
                       icon: Icons.remove,
                       tooltip: 'Zoom out',
                       onPressed: () => _camera.zoom(1 / 1.5),
                     ),
-                    _MapButton(
+                    MapButton(
                       icon: Icons.my_location,
                       tooltip: 'Show my position',
                       onPressed: _locate,
@@ -213,7 +213,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 crossAxisAlignment: .start,
                 children: [
                   if (_asks)
-                    _MapCard(
+                    MapCard(
                       title: 'Show where you are on the map?',
                       text: 'Your position stays on this phone.',
                       action: 'Show my position',
@@ -222,7 +222,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       onDismiss: () => setState(() => _asks = false),
                     )
                   else if (selected != null)
-                    _MapCard(
+                    MapCard(
                       title: selected.name,
                       text: selected.summary,
                       action: 'See details',
@@ -241,7 +241,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 }
 
-class const _MapButton({
+class const MapButton({
+  super.key,
   required final IconData icon,
   required final String tooltip,
   required final VoidCallback onPressed,
@@ -260,11 +261,12 @@ class const _MapButton({
   );
 }
 
-class const _MapCard({
+class const MapCard({
+  super.key,
   required final String title,
   required final String text,
-  required final String action,
-  required final VoidCallback onAction,
+  final String? action,
+  final VoidCallback? onAction,
   required final String dismiss,
   required final VoidCallback onDismiss,
 }) extends StatelessWidget {
@@ -307,7 +309,8 @@ class const _MapCard({
             spacing: 10,
             overflowSpacing: 10,
             children: [
-              FilledButton(onPressed: onAction, child: Text(action)),
+              if (action case final action?)
+                FilledButton(onPressed: onAction, child: Text(action)),
               SoftButton(label: dismiss, onPressed: onDismiss),
             ],
           ),

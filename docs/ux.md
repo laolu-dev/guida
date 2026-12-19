@@ -40,7 +40,7 @@ flowchart TD
   Saved[Saved places] --> Place
   Find --> Dept[Department places]
   Dept --> Place
-  Place --> Start[Starting point in phone map app]
+  Place --> Start[Walk there on Guida's map]
   Place --> Guide[Step-by-step directions]
   Guide --> Done[Did you find it?]
   Done -->|No| Report[Report a problem]
@@ -87,6 +87,13 @@ First use has no tour or welcome slides. A new install opens on Find with the fa
 - The locate button asks for permission, with a one-line reason first.
 - **Off campus:** keep the campus in view and say "You're outside the campus map."
 - Shows the required OpenStreetMap credit.
+
+### Walk there
+- Draws the way from the user's position on Guida's map. No other app opens.
+- Says the next turn and the distance left. The way is worked out again as the user moves.
+- The line is solid along roads, and dotted where no road is mapped.
+- **Off campus:** "You're outside the campus", and it starts once they arrive.
+- At the starting point of a written route, it offers **Start directions**.
 
 ### Saved
 - Saved places, removable with undo.

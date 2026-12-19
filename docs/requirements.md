@@ -48,7 +48,7 @@ check them with students before launch.
 | --- | --- | --- | --- |
 | FR-6 | Must | Show a place's name, building, floor, photo and available routes | Missing details are left out, with no blank or broken areas |
 | FR-7 | Must | Name the starting point of every route | The user sees "Start from ..." before the first step |
-| FR-8 | Must | Open the starting point in the phone's map app | Apple Maps or Google Maps opens with walking directions |
+| FR-8 | Must | Lead the user to a place or a starting point inside Guida | The way is drawn on Guida's map, offline, and no other app opens |
 | FR-9 | Must | Follow one step at a time, with the option to see all steps | Next, back and jump work, and leaving and returning keeps the step |
 | FR-10 | Should | Show a photo for a step when one exists | A failed photo never blocks the step text |
 | FR-11 | Must | Ask "Did you find it?" at the end | Yes or no is recorded, and no opens the problem report |
@@ -61,7 +61,7 @@ check them with students before launch.
 | FR-13 | Must | Show campus buildings and places on a map | The campus map opens in flight mode on a fresh install |
 | FR-14 | Must | Show the user's position on request | Permission is asked only after tapping the locate button |
 | FR-15 | Must | Keep the map useful without location permission | Refusing permission leaves map, search and directions working |
-| FR-16 | Later | Draw a walking route from the user's position | Needs surveyed footpaths, see [ADR 2](adr/0002-campus-map.md) |
+| FR-16 | Must | Draw a walking route from the user's position | Follows mapped campus roads, see [ADR 6](adr/0006-walking-in-the-app.md) |
 
 ### Accounts
 

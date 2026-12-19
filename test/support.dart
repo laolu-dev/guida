@@ -11,7 +11,6 @@ import 'package:guida/data/app_storage.dart';
 import 'package:guida/data/catalogue_repository.dart';
 import 'package:guida/data/catalogue_source.dart';
 import 'package:guida/data/location_service.dart';
-import 'package:guida/data/maps_launcher.dart';
 import 'package:guida/data/screen_awake.dart';
 import 'package:guida/domain/campus_map.dart';
 import 'package:guida/domain/catalogue_parser.dart';
@@ -48,17 +47,6 @@ class FakeLocation extends LocationService {
 
   @override
   Future<void> openSettings() async {}
-}
-
-class FakeMaps extends MapsLauncher {
-  final opened = <GeoPoint>[];
-  bool works = true;
-
-  @override
-  Future<bool> open(GeoPoint point) async {
-    opened.add(point);
-    return works;
-  }
 }
 
 class FakeAwake extends ScreenAwake {
@@ -112,7 +100,6 @@ class FakeCatalogue implements CatalogueSource {
 class TestApp(final ProviderContainer container) {
   final FakeLocation location =
       container.read(locationServiceProvider) as FakeLocation;
-  final FakeMaps maps = container.read(mapsLauncherProvider) as FakeMaps;
   final FakeCatalogue published =
       container.read(catalogueSourceProvider) as FakeCatalogue;
   final FakeAwake awake = container.read(screenAwakeProvider) as FakeAwake;
@@ -150,7 +137,6 @@ extension PumpGuida on WidgetTester {
         campusDataProvider.overrideWith((ref) => campusData),
         catalogueSourceProvider.overrideWithValue(FakeCatalogue()),
         locationServiceProvider.overrideWithValue(FakeLocation()),
-        mapsLauncherProvider.overrideWithValue(FakeMaps()),
         screenAwakeProvider.overrideWithValue(FakeAwake()),
       ],
     );

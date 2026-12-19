@@ -135,19 +135,6 @@ void main() {
     expect(saved(), [unrouted.id]);
   });
 
-  testWidgets('a place without steps offers the phone map app', (tester) async {
-    final app = await tester.pumpGuida(
-      at: Routes.place(Routes.find, unrouted.id),
-    );
-    expect(find.text('No directions yet'), findsOneWidget);
-    app.maps.works = false;
-    await tester.ensureVisible(find.text('Walk there with your map app'));
-    await tester.tap(find.text('Walk there with your map app'));
-    await tester.pumpAndSettle();
-    expect(app.maps.opened, [unrouted.position]);
-    expect(find.textContaining('No map app could be opened'), findsOneWidget);
-  });
-
   testWidgets('a saved place that has gone can be removed', (tester) async {
     final app = await tester.pumpGuida(
       at: Routes.saved,
