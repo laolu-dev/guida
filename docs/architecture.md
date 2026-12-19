@@ -140,10 +140,10 @@ The values above illustrate the shape and are not verified campus data.
 1. Edit `content/`, including coordinates and photos.
 2. `tool/` validates IDs, required text, turns, coordinates within campus and photo files.
 3. Review the change in a pull request.
-4. Publish departments and buildings first, and `catalogue/meta` last. Every department carries the version, so a half-finished publish is detected.
+4. Publish everything in one atomic write, so no half-finished version exists. Every document carries the version, so the app can tell when an update arrived while it was reading.
 5. Rebuild the built-in copy for the next app release.
 
-Publishing uses the maintainer's own Google sign-in. No service account key goes in the repo.
+`tool/publish.dart` does this, with the maintainer's own Google sign-in. No service account key goes in the repo.
 
 ## Security and privacy
 
@@ -205,9 +205,9 @@ Firebase packages move up a major version, so their change notes need checking d
 Each line is one or more small pull requests.
 
 As of 2026-12-18, steps 1, 2, 4, 5 and 7 are built. In step 3 the app's format, checks and built-in
-copy exist, but the sheet has not been exported. Step 6 has tested rules that are not deployed yet.
-Steps 8 and 9 have not started. The app therefore has no `CatalogueStatus`, Firestore, App Check or
-sign-in code yet.
+copy exist, but the sheet has not been exported. Step 6 has tested rules and a
+publishing tool, neither used on the live project yet. Steps 8 and 9 have not started. The app
+therefore has no `CatalogueStatus`, Firestore, App Check or sign-in code yet.
 
 1. **Baseline:** commit the pending folder move and logo, make the app compile again, add CI and real tests.
    Two blockers were confirmed on 2026-12-18 with Flutter 3.50: `ionicons` 0.2.2 does not compile, and
