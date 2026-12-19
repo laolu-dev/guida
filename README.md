@@ -9,8 +9,9 @@ Version 3.0 is being built. Working now: search, browsing by faculty, place deta
 directions, the offline campus map, saved and recent places, and light and dark themes on phones and
 tablets.
 
-Not built yet: updates from Firestore, sending reports, and optional sign-in. Reports are kept on the
-phone until then. Most places still need written directions.
+The app checks for new places when it starts, but none are published yet.
+
+Not built yet: sending reports, and optional sign-in. Reports are kept on the phone until then. Most places still need written directions.
 
 ## Run it
 
@@ -64,7 +65,7 @@ Keep existing IDs, because saved places depend on them.
 
 ### Publish them
 
-`tool/publish.dart` sends the places to Firestore. The app does not read them from there yet.
+`tool/publish.dart` sends the places to Firestore. The app picks them up the next time it starts.
 
 1. Raise `version` and set `publishedAt` in the content.
 2. Run `dart run tool/publish.dart`. It only checks the content and needs no connection.

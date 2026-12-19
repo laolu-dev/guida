@@ -9,6 +9,7 @@ import 'package:guida/app.dart';
 import 'package:guida/core/routing/router.dart';
 import 'package:guida/data/app_storage.dart';
 import 'package:guida/data/catalogue_repository.dart';
+import 'package:guida/data/catalogue_source.dart';
 import 'package:guida/data/location_service.dart';
 import 'package:guida/data/maps_launcher.dart';
 import 'package:guida/data/screen_awake.dart';
@@ -17,6 +18,8 @@ import 'package:guida/domain/catalogue_parser.dart';
 import 'package:guida/domain/place.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../tool/src/publishing.dart' show documentsFor;
 
 Object? readJson(String path) => jsonDecode(File(path).readAsStringSync());
 
@@ -65,10 +68,53 @@ class FakeAwake extends ScreenAwake {
   Future<void> set({required bool awake}) async => this.awake = awake;
 }
 
+/// The built-in places as a newer version, with the first department renamed.
+Json newerContent(int version, {String name = 'Renamed'}) {
+  final content = readJson('assets/data/catalogue.json')! as Json;
+  final departments = content['departments']! as List<Object?>;
+  (departments.first! as Json)['name'] = name;
+  return {...content, 'version': version, 'publishedAt': '2027-01-05'};
+}
+
+/// Published documents, made by the same code as the publishing tool.
+class FakeCatalogue implements CatalogueSource {
+  Map<String, Json> documents = {};
+  bool online = true;
+  int reads = 0;
+
+  /// Runs before each read, to publish or to wait in the middle of an update.
+  FutureOr<void> Function(int read)? beforeRead;
+
+  void publish(Json content) => documents = documentsFor(content);
+
+  Future<Map<String, Json>> _read() async {
+    reads++;
+    await beforeRead?.call(reads);
+    if (!online) throw TimeoutException('offline');
+    return documents;
+  }
+
+  @override
+  Future<Json?> meta() async => (await _read())['catalogue/meta'];
+
+  @override
+  Future<Json?> buildings() async => (await _read())['catalogue/buildings'];
+
+  /// In the order of their IDs, like Firestore.
+  @override
+  Future<List<Json>> departments() async {
+    final documents = await _read();
+    final paths = documents.keys.where((path) => path.startsWith('dep'));
+    return [for (final path in paths.toList()..sort()) documents[path]!];
+  }
+}
+
 class TestApp(final ProviderContainer container) {
   final FakeLocation location =
       container.read(locationServiceProvider) as FakeLocation;
   final FakeMaps maps = container.read(mapsLauncherProvider) as FakeMaps;
+  final FakeCatalogue published =
+      container.read(catalogueSourceProvider) as FakeCatalogue;
   final FakeAwake awake = container.read(screenAwakeProvider) as FakeAwake;
 
   GoRouter get router => container.read(routerProvider);
@@ -102,6 +148,7 @@ extension PumpGuida on WidgetTester {
           await SharedPreferences.getInstance(),
         ),
         campusDataProvider.overrideWith((ref) => campusData),
+        catalogueSourceProvider.overrideWithValue(FakeCatalogue()),
         locationServiceProvider.overrideWithValue(FakeLocation()),
         mapsLauncherProvider.overrideWithValue(FakeMaps()),
         screenAwakeProvider.overrideWithValue(FakeAwake()),

@@ -9,6 +9,7 @@ import '../../core/theme/guida_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../data/app_storage.dart';
 import '../../data/catalogue_repository.dart';
+import '../../data/catalogue_updates.dart';
 
 class AppearanceSetting extends Notifier<ThemeMode> {
   static const _key = 'appearance';
@@ -107,7 +108,26 @@ class const SettingsScreen({super.key}) extends ConsumerWidget {
                           showMessage(context, 'Recent places cleared');
                         },
                 ),
-                ListRow(title: 'Campus data', subtitle: 'Updated $updated'),
+                switch (ref.watch(catalogueUpdatesProvider)) {
+                  .checking => const ListRow(
+                    title: 'Campus data',
+                    subtitle: 'Checking for new places…',
+                  ),
+                  .failed => ListRow(
+                    title: 'Campus data',
+                    subtitle: 'Couldn’t update. Showing places from $updated.',
+                    trailing: TextButton(
+                      onPressed: ref
+                          .read(catalogueUpdatesProvider.notifier)
+                          .check,
+                      child: const Text('Try again'),
+                    ),
+                  ),
+                  .notChecked || .upToDate => ListRow(
+                    title: 'Campus data',
+                    subtitle: 'Updated $updated',
+                  ),
+                },
                 const ListRow(
                   title: 'Your location',
                   subtitle: 'Only used to show you on the map. It never leaves your phone.',

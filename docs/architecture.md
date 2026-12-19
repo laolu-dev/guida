@@ -92,7 +92,10 @@ sequenceDiagram
   end
 ```
 
-- The newer of the Firestore cache and the built-in copy wins, so the first launch works offline.
+- The newer of the last update and the built-in copy wins, so the first launch works offline.
+- The app keeps its own checked copy of an update. It does not rely on the Firestore cache.
+- The check runs once each time the app starts, after the first screen.
+- Directions that are already open keep their steps until they are closed.
 - An unchanged catalogue costs one document read per check.
 - An incomplete or invalid update is rejected and the previous copy stays.
 - Search runs in memory on the phone, so it needs no search service.
@@ -156,13 +159,10 @@ The values above illustrate the shape and are not verified campus data.
 
 ## Failure handling
 
-Repositories return a sealed result, so every screen must handle each case:
+Places are always available, so a failed update never blocks a screen. Settings shows the result:
 
 ```dart
-sealed class CatalogueStatus();
-final class Fresh(final DateTime publishedAt) extends CatalogueStatus;
-final class Stale(final DateTime publishedAt, final StaleReason reason) extends CatalogueStatus;
-enum StaleReason { offline, updateFailed, invalidUpdate }
+enum UpdateStatus { notChecked, checking, upToDate, failed }
 ```
 
 ## Dart and Flutter
@@ -205,9 +205,9 @@ Firebase packages move up a major version, so their change notes need checking d
 Each line is one or more small pull requests.
 
 As of 2026-12-18, steps 1, 2, 4, 5 and 7 are built. In step 3 the app's format, checks and built-in
-copy exist, but the sheet has not been exported. Step 6 has tested rules and a
-publishing tool, neither used on the live project yet. Steps 8 and 9 have not started. The app
-therefore has no `CatalogueStatus`, Firestore, App Check or sign-in code yet.
+copy exist, but the sheet has not been exported. Step 6 has tested rules, a
+publishing tool and updates in the app. None of them has been used with the live project yet, and
+sending reports and App Check are not built. Steps 8 and 9 have not started.
 
 1. **Baseline:** commit the pending folder move and logo, make the app compile again, add CI and real tests.
    Two blockers were confirmed on 2026-12-18 with Flutter 3.50: `ionicons` 0.2.2 does not compile, and

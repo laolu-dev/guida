@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -9,29 +8,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'data/app_storage.dart';
+import 'data/catalogue_repository.dart';
+import 'data/catalogue_updates.dart';
+import 'data/firebase_start.dart';
 import 'features/settings/settings_screen.dart';
-import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicence();
   final preferences = await SharedPreferences.getInstance();
+  final container = ProviderContainer(
+    overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+  );
   runApp(
-    ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
-      child: const GuidaApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const GuidaApp()),
   );
   // After the first screen, so a poor connection never delays opening.
-  unawaited(_startCrashReports());
+  unawaited(_goOnline(container));
+}
+
+Future<void> _goOnline(ProviderContainer container) async {
+  await _startCrashReports();
+  // Updates are compared with the built-in places, so those come first.
+  await container.read(campusDataProvider.future);
+  await container.read(catalogueUpdatesProvider.notifier).check();
 }
 
 /// Crash reports are helpful, but the app must open without them.
 Future<void> _startCrashReports() async {
   try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    await startFirebase();
     final crashlytics = FirebaseCrashlytics.instance;
     await crashlytics.setCrashlyticsCollectionEnabled(kReleaseMode);
     if (!kReleaseMode) return;
