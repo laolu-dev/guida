@@ -8,6 +8,7 @@ import '../../core/theme/guida_theme.dart';
 import '../../core/widgets/common.dart';
 import '../../data/app_storage.dart';
 import '../../data/catalogue_repository.dart';
+import '../../data/report_sender.dart';
 import '../../data/screen_awake.dart';
 import '../../domain/place.dart';
 import '../../domain/road_shape.dart';
@@ -121,8 +122,8 @@ class _DirectionsState extends ConsumerState<_Directions>
 
   void _answerYes() {
     ref
-        .read(reportOutboxProvider.notifier)
-        .add(.arrived, placeId: widget.place.id, routeId: widget.route.id);
+        .read(reportSenderProvider)
+        .report(.arrived, placeId: widget.place.id, routeId: widget.route.id);
     setState(() => _found = true);
   }
 

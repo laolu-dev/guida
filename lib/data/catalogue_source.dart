@@ -22,21 +22,8 @@ class _FirestoreCatalogue implements CatalogueSource {
   /// Always asks the server. The app keeps its own checked copy.
   static const _fresh = GetOptions(source: Source.server);
 
-  FirebaseFirestore? _database;
-
-  Future<FirebaseFirestore> _open() async {
-    if (_database case final database?) return database;
-    final database = FirebaseFirestore.instanceFor(
-      app: await startContentProject(),
-    );
-    if (firestoreEmulator case (:final host, :final port)) {
-      database.useFirestoreEmulator(host, port);
-    }
-    return _database = database;
-  }
-
   Future<Json?> _document(String path) async {
-    final database = await _open();
+    final database = await openFirestore();
     return (await database.doc(path).get(_fresh).timeout(_limit)).data();
   }
 
@@ -48,7 +35,7 @@ class _FirestoreCatalogue implements CatalogueSource {
 
   @override
   Future<List<Json>> departments() async {
-    final database = await _open();
+    final database = await openFirestore();
     final found = await database
         .collection('departments')
         .get(_fresh)

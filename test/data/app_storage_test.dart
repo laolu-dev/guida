@@ -49,6 +49,8 @@ void main() {
       preferences.getStringList('report_outbox')!.single,
     ) as Map<String, Object?>;
     expect((report['note']! as String).length, ReportOutbox.noteLimit);
-    expect(report.keys, {'kind', 'placeId', 'note', 'createdAt'});
+    expect(report.keys, {
+      'id', 'kind', 'placeId', 'note', 'appVersion', 'createdAt', //
+    });
   });
 }

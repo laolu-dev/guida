@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
@@ -22,8 +23,21 @@ Future<void> startFirebase() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 }
 
-/// The Firebase project that places come from.
-Future<FirebaseApp> startContentProject() async {
+FirebaseFirestore? _firestore;
+
+Future<FirebaseFirestore> openFirestore() async {
+  if (_firestore case final open?) return open;
+  final database = FirebaseFirestore.instanceFor(app: await _contentProject());
+  // Another caller may have opened it in the meantime.
+  if (_firestore case final open?) return open;
+  if (firestoreEmulator case (:final host, :final port)) {
+    database.useFirestoreEmulator(host, port);
+  }
+  return _firestore = database;
+}
+
+/// The Firebase project that holds places and reports.
+Future<FirebaseApp> _contentProject() async {
   await startFirebase();
   if (firestoreEmulator == null) return Firebase.app();
   // Phones start the main app from their own settings file, so the emulator

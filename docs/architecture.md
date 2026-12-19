@@ -152,6 +152,8 @@ The values above illustrate the shape and are not verified campus data.
 
 - Campus content is public to read and closed to client writes.
 - Reports accept only known fields with length limits. They hold no name, email or position.
+- A report is kept on the phone until Firestore accepts it. Its ID is made on the phone, so a repeated
+  try cannot store it twice. One that is refused five times is dropped.
 - App Check limits use to the real app. It reduces abuse but does not replace security rules.
 - Rules are tested in the Firebase emulator before deployment.
 - Location is "while using" only. Remove `ACCESS_BACKGROUND_LOCATION` and the iOS "always" text, and add `ACCESS_COARSE_LOCATION`.
@@ -204,10 +206,10 @@ Firebase packages move up a major version, so their change notes need checking d
 
 Each line is one or more small pull requests.
 
-As of 2026-12-18, steps 1, 2, 4, 5 and 7 are built. In step 3 the app's format, checks and built-in
+As of 2026-12-19, steps 1, 2, 4, 5 and 7 are built. In step 3 the app's format, checks and built-in
 copy exist, but the sheet has not been exported. Step 6 has tested rules, a
-publishing tool and updates in the app. None of them has been used with the live project yet, and
-sending reports and App Check are not built. Steps 8 and 9 have not started.
+publishing tool, updates in the app and sending reports. The rules are live, but no places are
+published yet, and App Check is not built. Steps 8 and 9 have not started.
 
 1. **Baseline:** commit the pending folder move and logo, make the app compile again, add CI and real tests.
    Two blockers were confirmed on 2026-12-18 with Flutter 3.50: `ionicons` 0.2.2 does not compile, and

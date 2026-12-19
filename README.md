@@ -11,7 +11,10 @@ tablets.
 
 The app checks for new places when it starts, but none are published yet.
 
-Not built yet: sending reports, and optional sign-in. Reports are kept on the phone until then. Most places still need written directions.
+Reports are sent to Firestore without a name or position. One made offline waits on the phone and is
+sent when there is a connection.
+
+Not built yet: optional sign-in. Most places still need written directions.
 
 ## Run it
 
@@ -47,7 +50,7 @@ flutter test integration_test
 To check the Firestore rules and the publishing tool, with Java 21 or newer:
 
 ```sh
-firebase emulators:exec --only firestore --project demo-guida "node --test tool/rules/firestore_rules.test.mjs && flutter test tool/test"
+firebase emulators:exec --only firestore --project demo-guida "node --test tool/rules/firestore_rules.test.mjs && flutter test --concurrency=1 tool/test"
 ```
 
 This uses a local copy of Firestore and never touches real data.

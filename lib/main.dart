@@ -11,6 +11,7 @@ import 'data/app_storage.dart';
 import 'data/catalogue_repository.dart';
 import 'data/catalogue_updates.dart';
 import 'data/firebase_start.dart';
+import 'data/report_sender.dart';
 import 'features/settings/settings_screen.dart';
 
 Future<void> main() async {
@@ -32,6 +33,10 @@ Future<void> _goOnline(ProviderContainer container) async {
   // Updates are compared with the built-in places, so those come first.
   await container.read(campusDataProvider.future);
   await container.read(catalogueUpdatesProvider.notifier).check();
+  final reports = container.read(reportSenderProvider);
+  await reports.send();
+  // Lives as long as the app.
+  AppLifecycleListener(onResume: reports.send);
 }
 
 /// Crash reports are helpful, but the app must open without them.

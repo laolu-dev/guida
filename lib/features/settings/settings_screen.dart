@@ -46,6 +46,7 @@ class const SettingsScreen({super.key}) extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final waiting = ref.watch(reportOutboxProvider).length;
     final recent = ref.watch(recentPlacesProvider).length;
     final updated = MaterialLocalizations.of(context)
         .formatShortDate(ref.watch(catalogueProvider).publishedAt);
@@ -131,6 +132,13 @@ class const SettingsScreen({super.key}) extends ConsumerWidget {
                 const ListRow(
                   title: 'Your location',
                   subtitle: 'Only used to show you on the map and lead you to places. It never leaves your phone.',
+                ),
+                ListRow(
+                  title: 'Your reports',
+                  subtitle: [
+                    if (waiting > 0) '$waiting waiting to be sent.',
+                    'Reports and “Did you find it?” answers are sent without your name or position.',
+                  ].join(' '),
                 ),
                 const SectionHeading('About'),
                 ListRow(
