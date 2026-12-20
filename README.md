@@ -14,6 +14,8 @@ The app checks for new places when it starts, but none are published yet.
 Reports are sent to Firestore without a name or position. One made offline waits on the phone and is
 sent when there is a connection.
 
+App Check is built into the app but not switched on in Firebase yet.
+
 Not built yet: optional sign-in. Most places still need written directions.
 
 ## Run it
@@ -79,6 +81,20 @@ Keep existing IDs, because saved places depend on them.
 
 All changes arrive together or not at all. A version that is already published is refused, so to undo an
 update, publish the earlier content with a higher version.
+
+## Switch on App Check
+
+App Check limits Firestore to the real app. Do these in order:
+
+1. In the Firebase console, under App Check, register the iPhone app with App Attest, and the Android
+   app with Play Integrity. Android needs the SHA-256 fingerprint of the Play signing key, and the
+   Firebase project linked in the Play Console.
+2. Release the app, then watch the App Check numbers for Firestore.
+3. Enforce it for Firestore once nearly all requests are verified. Older versions of the app then stop
+   getting new places and sending reports.
+
+Simulators and debug builds print a debug token. Add it under "Manage debug tokens" to use them after
+that. Keep the token private, and never put it in git.
 
 ## Documents
 

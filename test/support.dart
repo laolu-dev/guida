@@ -102,12 +102,14 @@ class FakeReports implements ReportSink {
   final stored = <String, Map<String, Object?>>{};
   bool online = true;
   bool refuses = false;
+  bool passesAppCheck = true;
   int tries = 0;
 
   @override
   Future<SendResult> send(String id, Map<String, Object?> report) async {
     tries++;
     if (!online) throw TimeoutException('offline');
+    if (!passesAppCheck) return .unchecked;
     // Like the rules, which allow a report to be created but not replaced.
     if (refuses || stored.containsKey(id)) return .refused;
     stored[id] = report;
