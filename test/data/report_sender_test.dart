@@ -98,6 +98,23 @@ void main() {
     expect(sink.tries, 5);
   });
 
+  test('failing App Check never costs a report', () async {
+    sink.passesAppCheck = false;
+    final app = open();
+    app.read(reportSenderProvider)
+      ..report(.other, note: 'First')
+      ..report(.other, note: 'Second');
+    await pumpEventQueue();
+    for (var i = 0; i < 9; i++) {
+      await app.read(reportSenderProvider).send();
+    }
+    expect(waiting(app), hasLength(2));
+    sink.passesAppCheck = true;
+    await app.read(reportSenderProvider).send();
+    expect(waiting(app), isEmpty);
+    expect(sink.stored, hasLength(2));
+  });
+
   test('reports from before sending existed are completed', () async {
     await preferences.setStringList('report_outbox', [
       '{',

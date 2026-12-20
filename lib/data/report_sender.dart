@@ -13,6 +13,9 @@ enum SendResult {
 
   /// Not accepted: the report is already there, or the rules refuse it.
   refused,
+
+  /// Not accepted, but App Check may be the reason and not the report.
+  unchecked,
 }
 
 /// Where reports go. Replaced in tests.
@@ -45,7 +48,7 @@ class _FirestoreReports implements ReportSink {
       return .sent;
     } on FirebaseException catch (error) {
       if (error.code case 'permission-denied' || 'invalid-argument') {
-        return .refused;
+        return await passesAppCheck() ? .refused : .unchecked;
       }
       rethrow;
     }
@@ -77,9 +80,9 @@ class ReportSender(final Ref _ref) {
     if (_isSending) return;
     _isSending = true;
     _again?.cancel();
-    final refused = <String>{};
+    final skipped = <String>{};
     try {
-      for (var next = _next(refused); next != null; next = _next(refused)) {
+      for (var next = _next(skipped); next != null; next = _next(skipped)) {
         final (:id, :report) = next;
         final refusals = report.remove('refusals') as int? ?? 0;
         switch (await _ref.read(reportSinkProvider).send(id, report)) {
@@ -88,8 +91,11 @@ class ReportSender(final Ref _ref) {
           case .refused when refusals + 1 >= _mostRefusals:
             _outbox.remove(id);
           case .refused:
-            refused.add(id);
+            skipped.add(id);
             _outbox.refused(id, refusals + 1);
+          case .unchecked:
+            // Kept without counting, for when the app is opened again.
+            skipped.add(id);
         }
       }
     } catch (error) {
